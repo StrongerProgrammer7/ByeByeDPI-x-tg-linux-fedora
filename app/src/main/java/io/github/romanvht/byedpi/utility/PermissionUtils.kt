@@ -8,11 +8,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.Build
-import android.os.Environment
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -79,7 +77,7 @@ object PermissionUtils {
 
     fun hasStorageAccess(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            return Environment.isExternalStorageManager()
+            return true // Scoped app-specific storage; no broad permission needed.
         }
 
         for (permission in legacyStoragePermissions) {
@@ -90,40 +88,16 @@ object PermissionUtils {
         return true
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
-    fun storageAccessIntent(context: Context): Intent {
-        val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
-        intent.data = "package:${context.packageName}".toUri()
-        return intent
-    }
-
-    @RequiresApi(Build.VERSION_CODES.R)
-    fun storageAccessFallbackIntent(): Intent {
-        return Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-    }
-
     fun getLegacyStoragePermissions(): Array<String> {
         return legacyStoragePermissions.copyOf()
     }
 
     fun requestStorageAccess(fragment: Fragment) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                fragment.startActivity(storageAccessIntent(fragment.requireContext()))
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to request storage access", e)
-                try {
-                    fragment.startActivity(storageAccessFallbackIntent())
-                } catch (fallbackException: Exception) {
-                    Log.e(TAG, "Failed to open storage settings", fallbackException)
-                }
-            }
-        } else {
-            ActivityCompat.requestPermissions(
-                fragment.requireActivity(),
-                getLegacyStoragePermissions(),
-                STORAGE_PERMISSION_REQUEST
-            )
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+        ActivityCompat.requestPermissions(
+            fragment.requireActivity(),
+            getLegacyStoragePermissions(),
+            STORAGE_PERMISSION_REQUEST
+        )
     }
 }

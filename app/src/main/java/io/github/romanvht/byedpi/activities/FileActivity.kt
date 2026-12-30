@@ -77,13 +77,6 @@ class FileActivity : BaseActivity() {
         finish()
     }
 
-    private val storageAccessLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) {
-        externalRequestActive = false
-        continueAfterStorageRequest()
-    }
-
     private val legacyStorageAccessLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
@@ -262,29 +255,9 @@ class FileActivity : BaseActivity() {
     }
 
     private fun requestStorageAccess() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            externalRequestActive = true
-            try {
-                storageAccessLauncher.launch(PermissionUtils.storageAccessIntent(this))
-            } catch (exception: Exception) {
-                Log.e(TAG, "Failed to open app storage access settings", exception)
-                try {
-                    storageAccessLauncher.launch(PermissionUtils.storageAccessFallbackIntent())
-                } catch (fallbackException: Exception) {
-                    Log.e(TAG, "Failed to open storage access settings", fallbackException)
-                    externalRequestActive = false
-                    Toast.makeText(
-                        this,
-                        R.string.storage_access_not_granted,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    finish()
-                }
-            }
-        } else {
-            externalRequestActive = true
-            legacyStorageAccessLauncher.launch(PermissionUtils.getLegacyStoragePermissions())
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+        externalRequestActive = true
+        legacyStorageAccessLauncher.launch(PermissionUtils.getLegacyStoragePermissions())
     }
 
     private fun continueAfterStorageRequest() {
@@ -392,9 +365,13 @@ class FileActivity : BaseActivity() {
     }
 
     private fun returnPath(file: File) {
+        if (!isInsideRoots(file)) {
+            Toast.makeText(this, R.string.invalid_file_name, Toast.LENGTH_SHORT).show()
+            return
+        }
         val response = Intent()
         response.putExtra(EXTRA_MODE, mode)
-        response.putExtra(EXTRA_PATH, file.absolutePath)
+        response.putExtra(EXTRA_PATH, file.canonicalPath)
         setResult(RESULT_OK, response)
         finish()
     }

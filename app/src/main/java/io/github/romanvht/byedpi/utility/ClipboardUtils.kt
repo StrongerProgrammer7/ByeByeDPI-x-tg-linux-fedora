@@ -3,13 +3,20 @@ package io.github.romanvht.byedpi.utility
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
 import android.widget.Toast
 import io.github.romanvht.byedpi.R
 
 object ClipboardUtils {
-    fun copy(context: Context, text: String, label: String = "text", showToast: Boolean = true) {
+    fun copy(context: Context, text: String, label: String = "text", showToast: Boolean = true, sensitive: Boolean = false) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val clip = ClipData.newPlainText(label, text)
+        if (sensitive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            clip.description.extras = PersistableBundle().apply {
+                putBoolean("android.content.extra.IS_SENSITIVE", true)
+            }
+        }
         clipboard?.setPrimaryClip(clip)
 
         if (showToast) {

@@ -85,7 +85,7 @@ class TgWsSettingsFragment : PreferenceFragmentCompat() {
             .setTitle(R.string.tg_ws_secret_dialog_title)
             .setMessage(full)
             .setPositiveButton(R.string.tg_ws_secret_copy_btn) { _, _ ->
-                ClipboardUtils.copy(ctx, full)
+                ClipboardUtils.copy(ctx, full, sensitive = true)
                 Toast.makeText(ctx, R.string.tg_ws_secret_copied, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.close_app) { d, _ -> d.dismiss() }

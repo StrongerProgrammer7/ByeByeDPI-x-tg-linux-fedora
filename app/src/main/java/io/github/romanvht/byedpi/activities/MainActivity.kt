@@ -1,6 +1,5 @@
 package io.github.romanvht.byedpi.activities
 
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -61,7 +60,7 @@ class MainActivity : BaseActivity() {
             return try {
                 val process = Runtime.getRuntime().exec("logcat *:D -d")
                 process.inputStream.bufferedReader().use { reader ->
-                    reader.readText()
+                    LogRedactor.redact(reader.readText())
                 }
             } catch (exception: Exception) {
                 Log.e(TAG, "Failed to collect logs", exception)
@@ -175,12 +174,8 @@ class MainActivity : BaseActivity() {
             addAction(FAILED_BROADCAST)
         }
 
-        @SuppressLint("UnspecifiedRegisterReceiverFlag")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(receiver, intentFilter, RECEIVER_EXPORTED)
-        } else {
-            registerReceiver(receiver, intentFilter)
-        }
+        // ServiceManager sends app-internal broadcasts (also from :native).
+        ContextCompat.registerReceiver(this, receiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
         binding.statusButtonCard.setOnClickListener {
             binding.statusButtonCard.isClickable = false

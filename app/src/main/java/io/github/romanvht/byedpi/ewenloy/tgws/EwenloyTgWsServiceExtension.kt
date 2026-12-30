@@ -41,8 +41,7 @@ class EwenloyTgWsServiceExtension {
         val cfDomain = if (cfEnabled) (preferences.getString(PREF_CF_DOMAIN, "") ?: "") else ""
         val cfWorkerDomains = preferences.getString(PREF_CF_WORKER_DOMAINS, "") ?: ""
         val fakeTlsDomain = preferences.getString(PREF_FAKETLS_DOMAIN, "") ?: ""
-        // По умолчанию — включено: соединения к Cloudflare идут на 80-й порт
-        // вместо TLS 443. Помогает там, где DPI режет TLS Handshake.
+        // TLS is the default. Keep the existing explicit compatibility switch.
         val disableSecure = preferences.getBoolean(PREF_DISABLE_SECURE, DEF_DISABLE_SECURE)
         val testDc = preferences.getBoolean(PREF_TEST_DC, false)
         val proxyProtocol = preferences.getBoolean(PREF_PROXY_PROTOCOL, false)
@@ -160,8 +159,8 @@ class EwenloyTgWsServiceExtension {
         private const val DEF_POOL = "4"
         private const val DEF_POOL_INT = 4
 
-        /** По умолчанию TLS к Cloudflare выключен (порт 80) — так проходит на сетях с DPI. */
-        const val DEF_DISABLE_SECURE = true
+        /** Use TLS by default; plaintext compatibility is an explicit opt-in. */
+        const val DEF_DISABLE_SECURE = false
 
         /** Секрет MTProto: существующий 32-символьный hex или новый. */
         fun ensureSecret(prefs: SharedPreferences): String {

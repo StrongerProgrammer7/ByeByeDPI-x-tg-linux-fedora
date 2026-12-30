@@ -13,11 +13,18 @@ import com.google.gson.Gson
 import io.github.romanvht.byedpi.BuildConfig
 import io.github.romanvht.byedpi.R
 import io.github.romanvht.byedpi.data.AppSettings
+import io.github.romanvht.byedpi.activities.ToggleActivity
+import io.github.romanvht.byedpi.ewenloy.tgws.EwenloyTgWsServiceExtension
 import java.io.File
 
 object SettingsUtils {
     private const val TAG = "SettingsUtils"
-    private val separatePreferenceKeys = setOf("byedpi_command_history", "selected_apps")
+    private val separatePreferenceKeys = setOf(
+        "byedpi_command_history", "selected_apps",
+        // Secrets and grants remain local: do not export, import or overwrite them.
+        EwenloyTgWsServiceExtension.PREF_SECRET_KEY,
+        ToggleActivity.PREF_EXTERNAL_AUTOMATION
+    )
 
     enum class Section {
         SETTINGS,

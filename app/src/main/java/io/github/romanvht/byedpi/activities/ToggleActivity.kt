@@ -19,19 +19,24 @@ import io.github.romanvht.byedpi.utility.getCmdArgs
 import io.github.romanvht.byedpi.utility.getPreferences
 import io.github.romanvht.byedpi.utility.mode
 
-class ToggleActivity : Activity() {
+open class ToggleActivity : Activity() {
 
     companion object {
         private const val TAG = "ToggleServiceActivity"
+        const val PREF_EXTERNAL_AUTOMATION = "allow_external_automation"
     }
 
     private lateinit var prefs: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ServiceManager.refresh(this)
-
         prefs = getPreferences()
+        // Public automation must be explicitly enabled by the device owner.
+        if (this !is ShortcutToggleActivity && !prefs.getBoolean(PREF_EXTERNAL_AUTOMATION, false)) {
+            finish()
+            return
+        }
+        ServiceManager.refresh(this)
         val strategy = intent.getStringExtra("strategy")
         val updated = updateStrategy(strategy)
 
@@ -119,9 +124,12 @@ class ToggleActivity : Activity() {
         val current = prefs.getCmdArgs()
         if (strategy != null && strategy != current) {
             prefs.edit(commit = true) { putString("byedpi_cmd_args", strategy) }
-            Log.i(TAG, "Strategy updated to: $strategy")
+            Log.i(TAG, "Strategy updated")
             return true
         }
         return false
     }
 }
+
+/** Internal target for OS-managed shortcuts; not exported in the manifest. */
+class ShortcutToggleActivity : ToggleActivity()

@@ -249,4 +249,11 @@
     <string name="file_picker_unavailable">The device has no system file picker. Grant the app file access to continue.</string>
     <string name="grant_access">Grant access</string>
     <string name="storage_access_not_granted">File access was not granted</string>
+    <string name="external_automation_title">Control from other apps</string>
+    <string name="external_automation_summary">Allows any app to change the strategy and start or stop the VPN. Enable only if needed for automation.</string>
+    <string name="strategy_file_import_title">Import strategy file</string>
+    <string name="strategy_file_import_summary">Select a file (up to 16 MB). The app saves a private copy and copies its path for strategy arguments.</string>
+    <string name="strategy_file_imported">File imported. Path copied.</string>
+    <string name="strategy_file_picker_unavailable">The system file picker is unavailable.</string>
+    <string name="tg_ws_disable_secure_summary">TLS is enabled by default. Disabling it leaves the transport to Cloudflare unprotected; enable this compatibility mode only when necessary.</string>
 </resources>

@@ -3,7 +3,6 @@ package io.github.romanvht.byedpi.utility
 import android.content.Context
 import android.os.Build
 import android.os.Environment
-import android.os.storage.StorageManager
 import java.io.File
 
 object StorageUtils {
@@ -11,14 +10,14 @@ object StorageUtils {
         val roots = mutableListOf<File>()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val manager = context.getSystemService(StorageManager::class.java)
-            val volumes = manager.storageVolumes
-            for (volume in volumes) {
-                if (volume.isPrimary) addRoot(roots, volume.directory)
+            // The system picker handles shared documents. The fallback is scoped
+            // to app-specific export folders, even if a legacy grant survives.
+            for (directory in context.getExternalFilesDirs("exports")) {
+                addRoot(roots, directory)
             }
-            for (volume in volumes) {
-                if (!volume.isPrimary) addRoot(roots, volume.directory)
-            }
+            val privateExports = File(context.filesDir, "exports").apply { mkdirs() }
+            addRoot(roots, privateExports)
+            return roots
         } else {
             addRoot(roots, Environment.getExternalStorageDirectory())
             val externalDirectories = context.getExternalFilesDirs(null)

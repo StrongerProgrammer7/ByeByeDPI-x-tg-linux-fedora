@@ -1,6 +1,13 @@
 package io.github.romanvht.byedpi.fragments
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
@@ -49,6 +56,22 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
             updatePreferences()
         }
+
+    private val strategyFilePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val ctx = requireContext().applicationContext
+        lifecycleScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                runCatching { StrategyFileImport.copy(ctx, uri) }.getOrNull()
+            }
+            if (file != null) {
+                ClipboardUtils.copy(ctx, file.absolutePath, showToast = false)
+                Toast.makeText(ctx, R.string.strategy_file_imported, Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(ctx, R.string.import_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.main_settings, rootKey)
@@ -105,7 +128,15 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
 
         findPreferenceNotNull<Preference>("storage_access")
             .setOnPreferenceClickListener {
-                PermissionUtils.requestStorageAccess(this)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    try {
+                        strategyFilePicker.launch(arrayOf("*/*"))
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(requireContext(), R.string.strategy_file_picker_unavailable, Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    PermissionUtils.requestStorageAccess(this)
+                }
                 true
             }
 
@@ -223,7 +254,10 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
             batteryOptimization.summary = getString(R.string.battery_optimization_summary)
         }
 
-        if (PermissionUtils.hasStorageAccess(requireContext())) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            storageAccess.title = getString(R.string.strategy_file_import_title)
+            storageAccess.summary = getString(R.string.strategy_file_import_summary)
+        } else if (PermissionUtils.hasStorageAccess(requireContext())) {
             storageAccess.summary = getString(R.string.storage_access_allowed_summary)
         } else {
             storageAccess.summary = getString(R.string.storage_access_summary)

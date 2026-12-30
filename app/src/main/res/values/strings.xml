@@ -289,7 +289,7 @@
     <string name="tg_ws_cf_enabled_title">CloudFlare CDN</string>
     <string name="tg_ws_cf_enabled_summary">Маршрутизация через CF WebSocket-домены (стабильнее на некоторых сетях)</string>
     <string name="tg_ws_disable_secure_title">Выключить TLS для CF-прокси и CF-worker</string>
-    <string name="tg_ws_disable_secure_summary">Включено по умолчанию: соединения к Cloudflare идут на 80-й порт вместо 443 — помогает, когда DPI режет TLS Handshake. Если с ним стало хуже — выключите</string>
+    <string name="tg_ws_disable_secure_summary">По умолчанию выключено (TLS включён). Без TLS транспорт к Cloudflare не защищён; используйте этот режим только при необходимости и осознанно.</string>
     <string name="tg_ws_pool_size_title">WS Pool размер</string>
     <string name="tg_ws_pool_size_summary">Количество заранее подготовленных WebSocket-соединений (больше = быстрее первое подключение)</string>
     <string name="tg_ws_secret_title">Секрет MTProto</string>
@@ -361,4 +361,10 @@
     <string name="tg_ws_logs_shared">Логи сохранены: %1$s</string>
     <string name="tg_ws_logs_share_failed">Не удалось подготовить логи для отправки</string>
     <string name="settings_screen_failed">Не удалось открыть этот экран настроек</string>
+    <string name="external_automation_title">Управление из других приложений</string>
+    <string name="external_automation_summary">Разрешает внешним приложениям менять стратегию и запускать или останавливать VPN. После включения управлять смогут любые приложения, поэтому включайте только при необходимости.</string>
+    <string name="strategy_file_import_title">Импорт файла для стратегии</string>
+    <string name="strategy_file_import_summary">Выберите файл (до 16 МБ). Приложение сохранит копию в закрытом каталоге и скопирует путь для аргументов стратегии.</string>
+    <string name="strategy_file_imported">Файл импортирован. Путь скопирован.</string>
+    <string name="strategy_file_picker_unavailable">Системный выбор файлов недоступен.</string>
 </resources>

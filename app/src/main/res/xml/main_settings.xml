@@ -131,6 +131,13 @@
             android:defaultValue="false" />
 
         <SwitchPreference
+            android:key="allow_external_automation"
+            android:icon="@drawable/ic_toggle"
+            android:title="@string/external_automation_title"
+            android:summary="@string/external_automation_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreference
             android:key="auto_connect"
             android:icon="@drawable/ic_autorenew"
             android:title="@string/autoconnect_settings"

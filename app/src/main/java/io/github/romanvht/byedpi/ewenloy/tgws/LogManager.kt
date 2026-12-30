@@ -5,6 +5,7 @@ package io.github.romanvht.byedpi.ewenloy.tgws
 
 import android.content.Context
 import android.util.Log
+import io.github.romanvht.byedpi.utility.LogRedactor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,7 +50,7 @@ object LogManager {
         ensureLogFile()
         val entry = LogEntry(
             key = "app_${nextKey.getAndIncrement()}",
-            message = message,
+            message = LogRedactor.redact(message),
             count = 1,
             isError = error,
             priority = if (error) 6 else 4,
@@ -211,7 +212,7 @@ object LogManager {
     fun readLogFile(context: Context? = null): String {
         return try {
             val file = getLogFile(context)
-            if (file?.exists() == true) file.readText() else ""
+            if (file?.exists() == true) LogRedactor.redact(file.readText()) else ""
         } catch (_: Exception) {
             ""
         }
@@ -231,7 +232,7 @@ object LogManager {
         for (file in files) {
             if (!file.exists()) continue
             val text = try {
-                file.readText()
+                LogRedactor.redact(file.readText())
             } catch (_: Exception) {
                 continue
             }
@@ -257,7 +258,7 @@ object LogManager {
     fun readPreviousLogFile(context: Context): String {
         return try {
             val file = File(context.filesDir, LOG_FILE_PREV)
-            if (file.exists()) file.readText() else ""
+            if (file.exists()) LogRedactor.redact(file.readText()) else ""
         } catch (_: Exception) {
             ""
         }
@@ -308,7 +309,7 @@ object LogManager {
             else -> return null
         }
         val emojiRegex = Regex("[\\x{1F300}-\\x{1F5FF}\\x{1F900}-\\x{1F9FF}\\x{1F600}-\\x{1F64F}\\x{1F680}-\\x{1F6FF}\\x{2600}-\\x{26FF}\\x{2700}-\\x{27BF}⚠✅❌⚡🔥🔄🔗]")
-        message = message.replace(emojiRegex, "").trim()
+        message = LogRedactor.redact(message.replace(emojiRegex, "").trim())
         val isEssential = listOf("pool", "key:", "started", "address:", "error", "failed", "blocked")
             .any { message.contains(it, ignoreCase = true) }
         return LogEntry(
