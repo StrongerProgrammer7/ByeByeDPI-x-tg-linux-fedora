@@ -59,7 +59,7 @@ class SiteCheckUtils(
         val url = try {
             URL(formattedUrl)
         } catch (_: Exception) {
-            Log.e("SiteChecker", "Invalid URL: $formattedUrl")
+            Log.e("SiteChecker", "Invalid test URL")
             return@withContext 0
         }
 
@@ -67,7 +67,7 @@ class SiteCheckUtils(
 
         repeat(requestsCount) { attempt ->
             coroutineContext.ensureActive()
-            Log.i("SiteChecker", "Attempt ${attempt + 1}/$requestsCount for $site")
+            Log.i("SiteChecker", "Attempt ${attempt + 1}/$requestsCount for ${url.host}")
 
             var connection: HttpURLConnection? = null
             try {
@@ -107,16 +107,16 @@ class SiteCheckUtils(
                 }
 
                 if (declaredLength <= 0L || actualLength >= declaredLength) {
-                    Log.i("SiteChecker", "Response for $site: $responseCode, Declared: $declaredLength, Actual: $actualLength")
+                    Log.i("SiteChecker", "Response for ${url.host}: $responseCode, Declared: $declaredLength, Actual: $actualLength")
                     responseCount++
                 } else {
-                    Log.w("SiteChecker", "Block detected for $site, Declared: $declaredLength, Actual: $actualLength")
+                    Log.w("SiteChecker", "Block detected for ${url.host}, Declared: $declaredLength, Actual: $actualLength")
                 }
 
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("SiteChecker", "Error accessing $site: ${e.message}")
+                Log.e("SiteChecker", "Error accessing ${url.host}: ${e.javaClass.simpleName}")
             } finally {
                 connection?.disconnect()
             }

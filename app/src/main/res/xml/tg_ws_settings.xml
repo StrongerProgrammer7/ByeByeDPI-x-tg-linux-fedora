@@ -175,7 +175,7 @@
             android:icon="@drawable/ic_vpn_key"
             android:title="@string/tg_ws_disable_secure_title"
             android:summary="@string/tg_ws_disable_secure_summary"
-            android:defaultValue="true" />
+            android:defaultValue="false" />
 
     </androidx.preference.PreferenceCategory>
 

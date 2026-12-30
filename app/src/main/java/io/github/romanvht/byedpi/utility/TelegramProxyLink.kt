@@ -1,8 +1,6 @@
 package io.github.romanvht.byedpi.utility
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -39,8 +37,11 @@ object TelegramProxyLink {
             null
         }
         val fullSecret = nativeSecret?.takeIf { it.length >= 34 } ?: "dd$secret"
-        val query = "proxy?server=127.0.0.1&port=${EwenloyTgWsServiceExtension.TG_WS_PORT}&secret=$fullSecret"
-        val tgLink = "tg://$query"
+        val tgLink = Uri.Builder().scheme("tg").authority("proxy")
+            .appendQueryParameter("server", "127.0.0.1")
+            .appendQueryParameter("port", EwenloyTgWsServiceExtension.TG_WS_PORT.toString())
+            .appendQueryParameter("secret", fullSecret)
+            .build().toString()
 
         val tgIntent = Intent(Intent.ACTION_VIEW, Uri.parse(tgLink))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -53,42 +54,23 @@ object TelegramProxyLink {
             emptyList()
         }
 
-        when {
-            handlers.size == 1 -> try {
-                context.startActivity(tgIntent)
-            } catch (_: ActivityNotFoundException) {
-                fallback(context, tgLink, query)
-            }
-
-            handlers.size > 1 -> try {
+        if (handlers.isNotEmpty()) {
+            try {
+                // Let the user select the receiving client; any app can register tg://.
                 val chooser = Intent.createChooser(tgIntent, context.getString(R.string.ewenloy_tg_choose_client))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooser)
+                return
             } catch (_: ActivityNotFoundException) {
-                fallback(context, tgLink, query)
+                // Use a local clipboard fallback rather than sending the secret over HTTP(S).
             }
-
-            else -> fallback(context, tgLink, query)
         }
+        fallback(context, tgLink)
     }
 
-    /**
-     * Клиента, который понимает tg://, не нашлось: копируем ссылку и пробуем
-     * веб-вариант t.me — его подхватит и браузер, и Telegram, если он есть.
-     */
-    private fun fallback(context: Context, tgLink: String, query: String) {
-        try {
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            clipboard?.setPrimaryClip(ClipData.newPlainText("MTProto proxy", tgLink))
-        } catch (_: Exception) {
-        }
+    /** No network fallback: a proxy secret must not be sent to a website/browser. */
+    private fun fallback(context: Context, tgLink: String) {
+        ClipboardUtils.copy(context, tgLink, "MTProto proxy", showToast = false, sensitive = true)
         Toast.makeText(context, R.string.ewenloy_tg_link_copied, Toast.LENGTH_LONG).show()
-
-        val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/$query"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(webIntent)
-        } catch (_: ActivityNotFoundException) {
-        }
     }
 }
